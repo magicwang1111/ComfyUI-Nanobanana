@@ -1,9 +1,11 @@
 from urllib.parse import urlparse
 
+from .capabilities import API_SOURCE_AIHUBMIX
+
 
 AIHUBMIX_RULE_ID = "aihubmix"
 AIHUBMIX_HOSTS = {"aihubmix.com", "api.aihubmix.com"}
-AIHUBMIX_THINKING_LEVEL_BLOCKLIST = {"gemini-3-pro-image-preview"}
+THINKING_LEVEL_BLOCKLIST = {"gemini-3-pro-image-preview"}
 
 
 def get_site_rule_id(base_url):
@@ -20,11 +22,21 @@ def get_site_rule_id(base_url):
     return None
 
 
-def apply_generation_payload_rules(base_url, canonical_model_name, request_model_name, payload):
-    if get_site_rule_id(base_url) != AIHUBMIX_RULE_ID:
+def apply_generation_payload_rules(
+    base_url,
+    canonical_model_name,
+    request_model_name,
+    payload,
+    api_source=None,
+):
+    strips_thinking_level = (
+        get_site_rule_id(base_url) == AIHUBMIX_RULE_ID
+        or api_source == API_SOURCE_AIHUBMIX
+    )
+    if not strips_thinking_level:
         return payload
 
-    if canonical_model_name not in AIHUBMIX_THINKING_LEVEL_BLOCKLIST and request_model_name not in AIHUBMIX_THINKING_LEVEL_BLOCKLIST:
+    if canonical_model_name not in THINKING_LEVEL_BLOCKLIST and request_model_name not in THINKING_LEVEL_BLOCKLIST:
         return payload
 
     generation_config = payload.get("generationConfig")

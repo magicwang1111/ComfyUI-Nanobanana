@@ -1,6 +1,9 @@
 from .capabilities import (
+    API_SOURCE_AIHUBMIX,
+    API_SOURCES,
     AUTH_MODES,
     CLIENT_TYPE,
+    DEFAULT_API_SOURCE,
     DEFAULT_AUTH_MODE,
     DEFAULT_BASE_URL,
     DEFAULT_RESPONSE_MODE,
@@ -9,6 +12,7 @@ from .capabilities import (
     DEFAULT_SEND_SEED,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_THINKING_LEVEL,
+    AIHUBMIX_BASE_URL,
     RESPONSE_MODES,
     get_model_spec,
     validate_generation_request,
@@ -24,9 +28,12 @@ from .image_generation import (
 from .site_rules import apply_generation_payload_rules
 
 __all__ = [
+    "API_SOURCE_AIHUBMIX",
+    "API_SOURCES",
     "AUTH_MODES",
     "AsyncClient",
     "CLIENT_TYPE",
+    "DEFAULT_API_SOURCE",
     "DEFAULT_AUTH_MODE",
     "DEFAULT_BASE_URL",
     "DEFAULT_RESPONSE_MODE",
@@ -35,6 +42,7 @@ __all__ = [
     "DEFAULT_SEND_SEED",
     "DEFAULT_SYSTEM_PROMPT",
     "DEFAULT_THINKING_LEVEL",
+    "AIHUBMIX_BASE_URL",
     "RESPONSE_MODES",
     "Client",
     "NanoBananaAPIError",

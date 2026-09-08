@@ -34,6 +34,7 @@ class ImageGenerationTests(unittest.TestCase):
         )
 
         self.assertEqual(payload["contents"][0]["parts"][0]["text"], "hello")
+        self.assertEqual(payload["contents"][0]["role"], "user")
         self.assertEqual(len(payload["contents"][0]["parts"]), 3)
         self.assertEqual(payload["generationConfig"]["seed"], 123)
         self.assertEqual(payload["generationConfig"]["imageConfig"]["aspectRatio"], "16:9")
@@ -41,6 +42,7 @@ class ImageGenerationTests(unittest.TestCase):
         self.assertTrue(payload["generationConfig"]["thinkingConfig"]["includeThoughts"])
         self.assertEqual(payload["generationConfig"]["thinkingConfig"]["thinkingLevel"], "High")
         self.assertEqual(payload["systemInstruction"]["parts"][0]["text"], "system text")
+        self.assertNotIn("role", payload["systemInstruction"])
 
     def test_build_payload_omits_blank_system_prompt(self):
         payload = image_generation.build_generation_payload(

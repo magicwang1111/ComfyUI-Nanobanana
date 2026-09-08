@@ -1,7 +1,11 @@
 {
-  "api_key": "",
+  "vapeur_api_key": "",
+  "aihubmix_api_key": "",
   "request_timeout": 60,
-  "base_url": "https://generativelanguage.googleapis.com",
-  "auth_mode": "x-goog-api-key",
-  "send_seed": true
+  "vapeur_base_url": "https://api.vapeur.ai",
+  "aihubmix_base_url": "https://aihubmix.com/gemini",
+  "send_seed": true,
+  "api_source": "vapeur",
+  "vapeur_model_overrides": {},
+  "aihubmix_model_overrides": {}
 }

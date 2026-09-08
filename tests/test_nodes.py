@@ -20,7 +20,7 @@ def _make_base64_png(color):
 
 
 class FakeAsyncClient:
-    def __init__(self, send_seed=True, base_url="https://generativelanguage.googleapis.com"):
+    def __init__(self, send_seed=True, base_url="https://api.vapeur.ai"):
         self.calls = []
         self.send_seed = send_seed
         self.base_url = base_url
@@ -61,6 +61,12 @@ class SlowFakeAsyncClient(FakeAsyncClient):
 
 
 class NodeExecutionTests(unittest.TestCase):
+    def setUp(self):
+        self.config = {"api_source": "vapeur"}
+        config_patch = patch.object(nodes, "_load_json_config", side_effect=lambda: self.config)
+        config_patch.start()
+        self.addCleanup(config_patch.stop)
+
     def test_client_node_is_not_registered(self):
         package = ensure_package_loaded()
 
@@ -74,6 +80,17 @@ class NodeExecutionTests(unittest.TestCase):
         self.assertNotIn("client", nano_banana_inputs["required"])
         self.assertNotIn("client", nano_banana_2_inputs["required"])
         self.assertNotIn("client", nano_banana_pro_inputs["required"])
+        for schema in (nano_banana_inputs, nano_banana_2_inputs, nano_banana_pro_inputs):
+            for section in ("required", "optional"):
+                self.assertNotIn("api_source", schema[section])
+                self.assertNotIn("model_override", schema[section])
+
+    def test_api_source_is_read_from_backend_config(self):
+        self.config["api_source"] = "aihubmix"
+        client = FakeAsyncClient(base_url="https://aihubmix.com/gemini")
+        with patch.object(nodes, "_create_runtime_async_client", return_value=client) as create_client:
+            asyncio.run(nodes.NanoBanana25Node().generate("hello"))
+        create_client.assert_called_once_with("aihubmix")
 
     def test_blank_model_override_uses_builtin_model_name(self):
         client = FakeAsyncClient()
@@ -81,13 +98,13 @@ class NodeExecutionTests(unittest.TestCase):
         with patch.object(nodes, "_create_runtime_async_client", return_value=client):
             asyncio.run(nodes.NanoBanana25Node().generate(
                 "hello",
-                model_override="",
             ))
 
         self.assertEqual(client.calls[0][0], "gemini-2.5-flash-image")
         self.assertTrue(client.closed)
 
     def test_model_override_only_changes_outbound_model_name(self):
+        self.config["vapeur_model_overrides"] = {"gemini-3.1-flash-image-preview": "relay-gemini-image"}
         client = FakeAsyncClient()
 
         with patch.object(nodes, "_create_runtime_async_client", return_value=client):
@@ -96,7 +113,6 @@ class NodeExecutionTests(unittest.TestCase):
                 resolution="2K",
                 thinking_level="medium",
                 include_thoughts=True,
-                model_override="relay-gemini-image",
             ))
 
         request_model_name, payload = client.calls[0]
@@ -164,7 +180,7 @@ class NodeExecutionTests(unittest.TestCase):
     def test_generation_nodes_are_async_and_can_overlap(self):
         created_clients = []
 
-        def create_client():
+        def create_client(*_args):
             client = SlowFakeAsyncClient(delay=0.1)
             created_clients.append(client)
             return client
@@ -187,7 +203,7 @@ class NodeExecutionTests(unittest.TestCase):
     def test_single_node_parallel_requests_can_overlap_and_merge_outputs(self):
         created_clients = []
 
-        def create_client():
+        def create_client(*_args):
             client = SlowFakeAsyncClient(delay=0.1)
             created_clients.append(client)
             return client

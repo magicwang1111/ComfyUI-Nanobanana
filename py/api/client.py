@@ -1,6 +1,15 @@
 import httpx
 
-from .capabilities import AUTH_MODES, DEFAULT_AUTH_MODE, DEFAULT_BASE_URL, DEFAULT_SEND_SEED
+from .capabilities import (
+    API_SOURCE_AIHUBMIX,
+    API_SOURCES,
+    AIHUBMIX_BASE_URL,
+    AUTH_MODES,
+    DEFAULT_API_SOURCE,
+    DEFAULT_AUTH_MODE,
+    DEFAULT_BASE_URL,
+    DEFAULT_SEND_SEED,
+)
 from .exceptions import NanoBananaAPIError
 
 
@@ -15,11 +24,18 @@ def _normalize_auth_mode(auth_mode):
     return normalized
 
 
+def _normalize_api_source(api_source):
+    normalized = (api_source or DEFAULT_API_SOURCE).strip().lower()
+    if normalized not in API_SOURCES:
+        raise ValueError(f"api_source must be one of: {', '.join(API_SOURCES)}.")
+    return normalized
+
+
 def _build_headers(api_key, auth_mode):
     headers = {"Content-Type": "application/json"}
     if auth_mode == "bearer":
         headers["Authorization"] = f"Bearer {api_key}"
-    else:
+    elif auth_mode == "x-goog-api-key":
         headers["x-goog-api-key"] = api_key
     return headers
 
@@ -29,9 +45,10 @@ class Client:
         self,
         api_key,
         timeout=60,
-        base_url=DEFAULT_BASE_URL,
-        auth_mode=DEFAULT_AUTH_MODE,
+        base_url=None,
+        auth_mode=None,
         send_seed=DEFAULT_SEND_SEED,
+        api_source=DEFAULT_API_SOURCE,
     ):
         api_key = (api_key or "").strip()
         if not api_key:
@@ -39,8 +56,11 @@ class Client:
 
         self.api_key = api_key
         self.timeout = timeout
-        self.base_url = (base_url or DEFAULT_BASE_URL).strip().rstrip("/")
-        self.auth_mode = self.normalize_auth_mode(auth_mode)
+        self.api_source = self.normalize_api_source(api_source)
+        default_url = AIHUBMIX_BASE_URL if self.api_source == API_SOURCE_AIHUBMIX else DEFAULT_BASE_URL
+        default_auth = "x-goog-api-key" if self.api_source == API_SOURCE_AIHUBMIX else DEFAULT_AUTH_MODE
+        self.base_url = (base_url or default_url).strip().rstrip("/")
+        self.auth_mode = self.normalize_auth_mode(auth_mode or default_auth)
         self.send_seed = bool(send_seed)
         timeout_config = _build_timeout_config(timeout)
         self._client = httpx.Client(
@@ -52,6 +72,10 @@ class Client:
     @staticmethod
     def normalize_auth_mode(auth_mode):
         return _normalize_auth_mode(auth_mode)
+
+    @staticmethod
+    def normalize_api_source(api_source):
+        return _normalize_api_source(api_source)
 
     @staticmethod
     def build_headers(api_key, auth_mode):
@@ -73,8 +97,14 @@ class Client:
 
         return response.json()
 
+    def list_models(self):
+        return self.request("GET", str(httpx.URL(self.base_url).copy_with(path="/v1/models")), headers={"Authorization": f"Bearer {self.api_key}"})
+
     def generate_content(self, model_name, payload):
-        return self.request("POST", f"/v1beta/models/{model_name}:generateContent", json=payload)
+        path = f"/v1beta/models/{model_name}:generateContent"
+        if self.api_source != API_SOURCE_AIHUBMIX:
+            path = "/gemini" + path
+        return self.request("POST", path, json=payload)
 
     def close(self):
         self._client.close()
@@ -85,9 +115,10 @@ class AsyncClient:
         self,
         api_key,
         timeout=60,
-        base_url=DEFAULT_BASE_URL,
-        auth_mode=DEFAULT_AUTH_MODE,
+        base_url=None,
+        auth_mode=None,
         send_seed=DEFAULT_SEND_SEED,
+        api_source=DEFAULT_API_SOURCE,
     ):
         api_key = (api_key or "").strip()
         if not api_key:
@@ -95,8 +126,11 @@ class AsyncClient:
 
         self.api_key = api_key
         self.timeout = timeout
-        self.base_url = (base_url or DEFAULT_BASE_URL).strip().rstrip("/")
-        self.auth_mode = self.normalize_auth_mode(auth_mode)
+        self.api_source = self.normalize_api_source(api_source)
+        default_url = AIHUBMIX_BASE_URL if self.api_source == API_SOURCE_AIHUBMIX else DEFAULT_BASE_URL
+        default_auth = "x-goog-api-key" if self.api_source == API_SOURCE_AIHUBMIX else DEFAULT_AUTH_MODE
+        self.base_url = (base_url or default_url).strip().rstrip("/")
+        self.auth_mode = self.normalize_auth_mode(auth_mode or default_auth)
         self.send_seed = bool(send_seed)
         timeout_config = _build_timeout_config(timeout)
         self._client = httpx.AsyncClient(
@@ -108,6 +142,10 @@ class AsyncClient:
     @staticmethod
     def normalize_auth_mode(auth_mode):
         return _normalize_auth_mode(auth_mode)
+
+    @staticmethod
+    def normalize_api_source(api_source):
+        return _normalize_api_source(api_source)
 
     @staticmethod
     def build_headers(api_key, auth_mode):
@@ -129,8 +167,14 @@ class AsyncClient:
 
         return response.json()
 
+    async def list_models(self):
+        return await self.request("GET", str(httpx.URL(self.base_url).copy_with(path="/v1/models")), headers={"Authorization": f"Bearer {self.api_key}"})
+
     async def generate_content(self, model_name, payload):
-        return await self.request("POST", f"/v1beta/models/{model_name}:generateContent", json=payload)
+        path = f"/v1beta/models/{model_name}:generateContent"
+        if self.api_source != API_SOURCE_AIHUBMIX:
+            path = "/gemini" + path
+        return await self.request("POST", path, json=payload)
 
     async def close(self):
         await self._client.aclose()

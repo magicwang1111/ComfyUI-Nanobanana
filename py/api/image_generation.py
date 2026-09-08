@@ -92,14 +92,13 @@ def build_generation_payload(
         generation_config["thinkingConfig"] = thinking_config
 
     payload = {
-        "contents": [{"parts": parts}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": generation_config,
     }
     cleaned_system_prompt = system_prompt.strip() if isinstance(system_prompt, str) else ""
     if cleaned_system_prompt:
         payload["systemInstruction"] = {
             "parts": [{"text": cleaned_system_prompt}],
-            "role": None,
         }
     return payload
 

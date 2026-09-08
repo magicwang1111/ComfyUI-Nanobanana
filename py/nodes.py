@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 
 from .api import (
-    DEFAULT_AUTH_MODE,
+    API_SOURCE_AIHUBMIX,
+    DEFAULT_API_SOURCE,
     DEFAULT_BASE_URL,
     DEFAULT_RESPONSE_MODE,
     DEFAULT_RESOLUTION,
@@ -13,6 +14,7 @@ from .api import (
     DEFAULT_SEND_SEED,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_THINKING_LEVEL,
+    AIHUBMIX_BASE_URL,
     RESPONSE_MODES,
     AsyncClient,
     Client,
@@ -43,18 +45,6 @@ def _load_legacy_config_value(*keys):
         if value:
             return value
     return ""
-
-
-def _load_legacy_api_key():
-    return _load_legacy_config_value("NANOBANANA_API_KEY", "GEMINI_API_KEY")
-
-
-def _load_legacy_base_url():
-    return _load_legacy_config_value("NANOBANANA_BASE_URL")
-
-
-def _load_legacy_auth_mode():
-    return _load_legacy_config_value("NANOBANANA_AUTH_MODE")
 
 
 def _load_legacy_send_seed():
@@ -129,54 +119,6 @@ def _json_value_present(config_data, key):
     return True
 
 
-def _resolve_api_key(config_data):
-    if _json_value_present(config_data, "api_key"):
-        return str(config_data["api_key"]).strip()
-
-    env_api_key = _load_env_value("NANOBANANA_API_KEY", "GEMINI_API_KEY")
-    if env_api_key:
-        return env_api_key
-
-    legacy_api_key = _load_legacy_api_key()
-    if legacy_api_key:
-        return legacy_api_key
-
-    raise ValueError(
-        "An API key is required. Add api_key to config.local.json, set NANOBANANA_API_KEY or GEMINI_API_KEY, "
-        "or add NANOBANANA_API_KEY / GEMINI_API_KEY to config.ini."
-    )
-
-
-def _resolve_base_url(config_data):
-    if _json_value_present(config_data, "base_url"):
-        return str(config_data["base_url"]).strip().rstrip("/")
-
-    env_base_url = _load_env_value("NANOBANANA_BASE_URL")
-    if env_base_url:
-        return env_base_url.rstrip("/")
-
-    legacy_base_url = _load_legacy_base_url()
-    if legacy_base_url:
-        return legacy_base_url.rstrip("/")
-
-    return DEFAULT_BASE_URL
-
-
-def _resolve_auth_mode(config_data):
-    if _json_value_present(config_data, "auth_mode"):
-        return Client.normalize_auth_mode(str(config_data["auth_mode"]).strip())
-
-    env_auth_mode = _load_env_value("NANOBANANA_AUTH_MODE")
-    if env_auth_mode:
-        return Client.normalize_auth_mode(env_auth_mode)
-
-    legacy_auth_mode = _load_legacy_auth_mode()
-    if legacy_auth_mode:
-        return Client.normalize_auth_mode(legacy_auth_mode)
-
-    return DEFAULT_AUTH_MODE
-
-
 def _resolve_send_seed(config_data):
     if _json_value_present(config_data, "send_seed"):
         return _parse_bool(config_data["send_seed"], "send_seed")
@@ -209,23 +151,31 @@ def _resolve_model_name(default_model_name, model_override):
     return override or default_model_name
 
 
-def _resolve_runtime_client_kwargs():
+def _resolve_runtime_client_kwargs(api_source=None):
     config_data = _load_json_config()
+    api_source = Client.normalize_api_source(api_source or config_data.get("api_source", DEFAULT_API_SOURCE))
+    key_field = f"{api_source}_api_key"
+    api_key = str(config_data.get(key_field) or "").strip() or _load_env_value(key_field.upper())
+    if not api_key:
+        raise ValueError(f"Add {key_field} to config.local.json or set {key_field.upper()}.")
+    default_url = AIHUBMIX_BASE_URL if api_source == API_SOURCE_AIHUBMIX else DEFAULT_BASE_URL
+    base_url = str(config_data.get(f"{api_source}_base_url") or default_url).strip().rstrip("/")
     return {
-        "api_key": _resolve_api_key(config_data),
+        "api_key": api_key,
         "timeout": _resolve_request_timeout(config_data),
-        "base_url": _resolve_base_url(config_data),
-        "auth_mode": _resolve_auth_mode(config_data),
+        "base_url": base_url,
+        "auth_mode": "x-goog-api-key" if api_source == API_SOURCE_AIHUBMIX else "bearer",
         "send_seed": _resolve_send_seed(config_data),
+        "api_source": api_source,
     }
 
 
-def _create_runtime_client():
-    return Client(**_resolve_runtime_client_kwargs())
+def _create_runtime_client(api_source=None):
+    return Client(**_resolve_runtime_client_kwargs(api_source))
 
 
-def _create_runtime_async_client():
-    return AsyncClient(**_resolve_runtime_client_kwargs())
+def _create_runtime_async_client(api_source=None):
+    return AsyncClient(**_resolve_runtime_client_kwargs(api_source))
 
 
 def _raise_with_api_guidance(exc):
@@ -294,7 +244,6 @@ class _BaseNanoBananaNode:
         optional = {
             "images": ("IMAGE",),
             "system_prompt": ("STRING", {"multiline": True, "default": DEFAULT_SYSTEM_PROMPT}),
-            "model_override": ("STRING", {"multiline": False, "default": ""}),
             "parallel_requests": ("INT", {"default": 1, "min": 1, "max": 8}),
         }
 
@@ -324,6 +273,7 @@ class _BaseNanoBananaNode:
         include_thoughts=False,
         system_prompt=DEFAULT_SYSTEM_PROMPT,
         model_override="",
+        api_source=DEFAULT_API_SOURCE,
     ):
         validate_generation_request(
             self.MODEL_NAME,
@@ -338,7 +288,7 @@ class _BaseNanoBananaNode:
             system_prompt=system_prompt,
         )
 
-        client = _create_runtime_async_client()
+        client = _create_runtime_async_client(api_source)
         try:
             request_model_name = _resolve_model_name(self.MODEL_NAME, model_override)
             request_seed = seed if getattr(client, "send_seed", True) else None
@@ -359,6 +309,7 @@ class _BaseNanoBananaNode:
                 self.MODEL_NAME,
                 request_model_name,
                 payload,
+                api_source=api_source,
             )
 
             try:
@@ -382,9 +333,14 @@ class _BaseNanoBananaNode:
         thinking_level=None,
         include_thoughts=False,
         system_prompt=DEFAULT_SYSTEM_PROMPT,
-        model_override="",
         parallel_requests=1,
     ):
+        config_data = _load_json_config()
+        api_source = Client.normalize_api_source(config_data.get("api_source", DEFAULT_API_SOURCE))
+        model_overrides = config_data.get(f"{api_source}_model_overrides", {})
+        if not isinstance(model_overrides, dict):
+            raise ValueError(f"{api_source}_model_overrides must be a JSON object.")
+        model_override = model_overrides.get(self.MODEL_NAME, "")
         parallel_requests = int(parallel_requests)
         if parallel_requests < 1:
             raise ValueError("parallel_requests must be greater than or equal to 1.")
@@ -404,6 +360,7 @@ class _BaseNanoBananaNode:
                     include_thoughts=include_thoughts,
                     system_prompt=system_prompt,
                     model_override=model_override,
+                    api_source=api_source,
                 )
             )
 
@@ -433,7 +390,6 @@ class NanoBanana25Node(_BaseNanoBananaNode):
         response_mode=DEFAULT_RESPONSE_MODE,
         images=None,
         system_prompt=DEFAULT_SYSTEM_PROMPT,
-        model_override="",
         parallel_requests=1,
     ):
         parsed_output, response_json = await self._execute_request(
@@ -443,7 +399,6 @@ class NanoBanana25Node(_BaseNanoBananaNode):
             response_mode=response_mode,
             images=images,
             system_prompt=system_prompt,
-            model_override=model_override,
             parallel_requests=parallel_requests,
         )
         return (parsed_output["images"], parsed_output["text"], response_json)
@@ -466,7 +421,6 @@ class NanoBanana31Node(_BaseNanoBananaNode):
         thinking_level=DEFAULT_THINKING_LEVEL,
         include_thoughts=False,
         system_prompt=DEFAULT_SYSTEM_PROMPT,
-        model_override="",
         parallel_requests=1,
     ):
         parsed_output, response_json = await self._execute_request(
@@ -479,7 +433,6 @@ class NanoBanana31Node(_BaseNanoBananaNode):
             thinking_level=thinking_level,
             include_thoughts=include_thoughts,
             system_prompt=system_prompt,
-            model_override=model_override,
             parallel_requests=parallel_requests,
         )
         thought_images = parsed_output["thought_images"] or empty_image_tensor()
@@ -502,7 +455,6 @@ class NanoBananaProNode(_BaseNanoBananaNode):
         resolution=DEFAULT_RESOLUTION,
         thinking_level=DEFAULT_THINKING_LEVEL,
         system_prompt=DEFAULT_SYSTEM_PROMPT,
-        model_override="",
         parallel_requests=1,
     ):
         parsed_output, response_json = await self._execute_request(
@@ -514,7 +466,6 @@ class NanoBananaProNode(_BaseNanoBananaNode):
             resolution=resolution,
             thinking_level=thinking_level,
             system_prompt=system_prompt,
-            model_override=model_override,
             parallel_requests=parallel_requests,
         )
         return (parsed_output["images"], parsed_output["text"], response_json)
