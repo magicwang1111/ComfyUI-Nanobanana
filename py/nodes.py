@@ -27,7 +27,7 @@ from .api import (
     sanitize_response_for_debug,
     validate_generation_request,
 )
-from .api.capabilities import NODE_CATEGORY
+from .api.capabilities import API_SOURCE_VAPEUR, NODE_CATEGORY
 import torch
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -181,7 +181,7 @@ def _create_runtime_async_client(api_source=None):
 def _raise_with_api_guidance(exc):
     if exc.status_code in {401, 403}:
         raise ValueError(
-            f"API request was rejected with {exc.status_code} {exc.status or 'ERROR'}. "
+            f"API request was rejected with {exc.status_code} {exc.status or 'ERROR'}: {exc.message}. "
             "Check that api_key, base_url, auth_mode, billing, and the selected model are correct."
         ) from exc
 
@@ -340,7 +340,10 @@ class _BaseNanoBananaNode:
         model_overrides = config_data.get(f"{api_source}_model_overrides", {})
         if not isinstance(model_overrides, dict):
             raise ValueError(f"{api_source}_model_overrides must be a JSON object.")
-        model_override = model_overrides.get(self.MODEL_NAME, "")
+        default_model_name = self.MODEL_NAME
+        if api_source == API_SOURCE_VAPEUR and self.MODEL_NAME == "gemini-3-pro-image-preview":
+            default_model_name = "gemini-3-pro-image"
+        model_override = model_overrides.get(self.MODEL_NAME) or default_model_name
         parallel_requests = int(parallel_requests)
         if parallel_requests < 1:
             raise ValueError("parallel_requests must be greater than or equal to 1.")

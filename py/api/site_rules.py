@@ -1,6 +1,6 @@
 from urllib.parse import urlparse
 
-from .capabilities import API_SOURCE_AIHUBMIX
+from .capabilities import API_SOURCE_AIHUBMIX, API_SOURCE_VAPEUR
 
 
 AIHUBMIX_RULE_ID = "aihubmix"
@@ -31,7 +31,7 @@ def apply_generation_payload_rules(
 ):
     strips_thinking_level = (
         get_site_rule_id(base_url) == AIHUBMIX_RULE_ID
-        or api_source == API_SOURCE_AIHUBMIX
+        or api_source in {API_SOURCE_AIHUBMIX, API_SOURCE_VAPEUR}
     )
     if not strips_thinking_level:
         return payload

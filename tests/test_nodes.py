@@ -67,6 +67,11 @@ class NodeExecutionTests(unittest.TestCase):
         config_patch.start()
         self.addCleanup(config_patch.stop)
 
+    def test_permission_error_preserves_upstream_model_reason(self):
+        error = nodes.NanoBananaAPIError(403, None, "No permission to access model: gemini-3-pro-image-preview")
+        with self.assertRaisesRegex(ValueError, "No permission to access model: gemini-3-pro-image-preview"):
+            nodes._raise_with_api_guidance(error)
+
     def test_client_node_is_not_registered(self):
         package = ensure_package_loaded()
 
@@ -163,7 +168,7 @@ class NodeExecutionTests(unittest.TestCase):
         self.assertEqual(payload["generationConfig"]["thinkingConfig"]["thinkingLevel"], "Medium")
         self.assertTrue(client.closed)
 
-    def test_non_aihubmix_pro_keeps_thinking_level(self):
+    def test_vapeur_pro_uses_supported_model_and_strips_thinking_level(self):
         client = FakeAsyncClient(base_url="https://relay.example.com")
 
         with patch.object(nodes, "_create_runtime_async_client", return_value=client):
@@ -174,7 +179,8 @@ class NodeExecutionTests(unittest.TestCase):
             ))
 
         _, payload = client.calls[0]
-        self.assertEqual(payload["generationConfig"]["thinkingConfig"]["thinkingLevel"], "High")
+        self.assertNotIn("thinkingConfig", payload["generationConfig"])
+        self.assertEqual(client.calls[0][0], "gemini-3-pro-image")
         self.assertTrue(client.closed)
 
     def test_generation_nodes_are_async_and_can_overlap(self):

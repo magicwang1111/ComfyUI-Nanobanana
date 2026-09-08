@@ -60,7 +60,7 @@
 
 同步与异步客户端均支持 `list_models()`，以 Bearer 鉴权访问服务商根路径 `GET /v1/models`，返回 `object` / `data` 原始结构。不会在启动或生成时自动拉取模型列表，也不会把列表显示到前端。
 
-AIHubMix 的 Nano Banana Pro 自动移除显式 `thinkingLevel`，Nano Banana 2 保持原样。AIHubMix 协议参见其 [Gemini 指南](https://docs.aihubmix.com/cn/api/Gemini-Guides.md)。
+Vapeur 的 Nano Banana Pro 默认使用 `gemini-3-pro-image`，可由后端模型映射覆盖。Vapeur 与 AIHubMix 的 Nano Banana Pro 均自动移除不受支持的显式 `thinkingLevel`，Nano Banana 2 保持原样。AIHubMix 协议参见其 [Gemini 指南](https://docs.aihubmix.com/cn/api/Gemini-Guides.md)。
 
 ## 输出与限制
 
