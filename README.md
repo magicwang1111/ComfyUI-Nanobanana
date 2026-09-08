@@ -77,3 +77,13 @@ Vapeur 的 Nano Banana Pro 默认使用 `gemini-3-pro-image`，可由后端模�
 python -m unittest discover -s tests -v
 node tests/test_workflow_migration.mjs
 ```
+
+## 节点费用预估
+
+生成完成后，节点底部显示本次费用预估和 Token 用量，不新增输出插槽或模型切换控件。并行请求的费用汇总显示。
+
+当前仅配置 Vapeur `gemini-3-pro-image` 价格（USD / 百万 Tokens）：输入 2、缓存输入 0.2、文本及思考输出 12、图片输出 120。采用用户提供的 Vapeur 价格表，价格变化后需更新。
+
+优先使用响应中的 `usageMetadata` 模态明细；缺少图片 Token 数时按生成张数及请求分辨率估算：1K/2K 每张 1120 Tokens，4K 每张 2000 Tokens。该换算参考 [Google 价格说明](https://ai.google.dev/gemini-api/docs/pricing)，假设 Vapeur 沿用同一计量方式。未返回的输入、文本或思考用量不计费估算并明确标注“部分费用”；不把总 Token 数当作图片用量。实际扣费以服务商账单为准。
+
+其他服务商或模型显示暂无价格配置。费用文本不写入工作流控件值，原始 `response_json` 输出保持不变。

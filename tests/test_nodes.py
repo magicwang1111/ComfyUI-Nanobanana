@@ -216,7 +216,7 @@ class NodeExecutionTests(unittest.TestCase):
 
         with patch.object(nodes, "_create_runtime_async_client", side_effect=create_client):
             started = time.perf_counter()
-            image, text, response_json = asyncio.run(
+            result = asyncio.run(
                 nodes.NanoBanana25Node().generate(
                     "hello",
                     parallel_requests=2,
@@ -224,6 +224,8 @@ class NodeExecutionTests(unittest.TestCase):
             )
             elapsed = time.perf_counter() - started
 
+        image, text, response_json = result["result"]
+        self.assertIn("nanobanana_cost", result["ui"])
         self.assertLess(elapsed, 0.16)
         self.assertEqual(len(created_clients), 2)
         self.assertTrue(all(client.closed for client in created_clients))

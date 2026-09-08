@@ -30,6 +30,8 @@ from .api import (
 from .api.capabilities import API_SOURCE_VAPEUR, NODE_CATEGORY
 import torch
 
+from .api.cost import estimate_pro_cost, format_cost_summary
+
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CONFIG_JSON_PATH = ROOT_DIR / "config.local.json"
 LEGACY_CONFIG_PATH = ROOT_DIR / "config.ini"
@@ -376,6 +378,12 @@ class _BaseNanoBananaNode:
             "thought_images": _merge_image_tensors([output["thought_images"] for output in parsed_outputs]),
             "text": _merge_output_texts([output["text"] for output in parsed_outputs]),
         }
+        cost_summary = "本次费用（预估）：暂无此服务商/模型的价格配置"
+        if api_source == API_SOURCE_VAPEUR and model_override == "gemini-3-pro-image":
+            estimates = [estimate_pro_cost(response, int(output["images"].shape[0]), resolution)
+                         for output, response in results]
+            cost_summary = format_cost_summary(estimates)
+        merged_output["cost_summary"] = cost_summary
         return merged_output, _build_response_json_list(response_payloads)
 
 
@@ -404,7 +412,8 @@ class NanoBanana25Node(_BaseNanoBananaNode):
             system_prompt=system_prompt,
             parallel_requests=parallel_requests,
         )
-        return (parsed_output["images"], parsed_output["text"], response_json)
+        return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
+                "result": (parsed_output["images"], parsed_output["text"], response_json)}
 
 
 class NanoBanana31Node(_BaseNanoBananaNode):
@@ -439,7 +448,8 @@ class NanoBanana31Node(_BaseNanoBananaNode):
             parallel_requests=parallel_requests,
         )
         thought_images = parsed_output["thought_images"] or empty_image_tensor()
-        return (parsed_output["images"], parsed_output["text"], thought_images, response_json)
+        return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
+                "result": (parsed_output["images"], parsed_output["text"], thought_images, response_json)}
 
 
 class NanoBananaProNode(_BaseNanoBananaNode):
@@ -471,4 +481,5 @@ class NanoBananaProNode(_BaseNanoBananaNode):
             system_prompt=system_prompt,
             parallel_requests=parallel_requests,
         )
-        return (parsed_output["images"], parsed_output["text"], response_json)
+        return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
+                "result": (parsed_output["images"], parsed_output["text"], response_json)}
