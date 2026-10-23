@@ -188,7 +188,7 @@ def _raise_with_api_guidance(exc):
         ) from exc
 
     if exc.status_code == 429:
-        raise ValueError("API rate limit exceeded (429). Wait and retry, or use a project with higher quota.") from exc
+        raise ValueError(f"{exc} Check billing/quota or request rate according to the API error above.") from exc
 
     raise ValueError(str(exc)) from exc
 

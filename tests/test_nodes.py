@@ -72,6 +72,13 @@ class NodeExecutionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No permission to access model: gemini-3-pro-image-preview"):
             nodes._raise_with_api_guidance(error)
 
+    def test_billing_error_preserves_reason_for_403_and_429(self):
+        for status in (403, 429):
+            with self.subTest(status=status):
+                error = nodes.NanoBananaAPIError(status, None, "Insufficient balance")
+                with self.assertRaisesRegex(ValueError, "Insufficient balance"):
+                    nodes._raise_with_api_guidance(error)
+
     def test_client_node_is_not_registered(self):
         package = ensure_package_loaded()
 
