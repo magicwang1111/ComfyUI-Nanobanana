@@ -447,9 +447,15 @@ class NanoBanana31Node(_BaseNanoBananaNode):
             system_prompt=system_prompt,
             parallel_requests=parallel_requests,
         )
-        thought_images = parsed_output["thought_images"] or empty_image_tensor()
+        thought_images = parsed_output["thought_images"]
+        if thought_images is None:
+            thought_images = empty_image_tensor()
         return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
                 "result": (parsed_output["images"], parsed_output["text"], thought_images, response_json)}
+
+
+class NanoBanana21Node(NanoBanana31Node):
+    MODEL_NAME = "gemini-nano-banana-2.1"
 
 
 class NanoBananaProNode(_BaseNanoBananaNode):

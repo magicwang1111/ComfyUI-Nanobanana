@@ -80,6 +80,13 @@ MODEL_SPECS = {
 }
 
 
+MODEL_SPECS["gemini-nano-banana-2.1"] = {
+    **MODEL_SPECS["gemini-3.1-flash-image-preview"],
+    "label": "Nano Banana 2.1",
+    "aspect_ratios": [*EXTENDED_ASPECT_RATIOS, "9:21"],
+    "thinking_levels": ["minimal", "medium", "high"],
+}
+
 def get_model_spec(model_name):
     if model_name not in MODEL_SPECS:
         raise ValueError(f"Unsupported Nano Banana model: {model_name}")

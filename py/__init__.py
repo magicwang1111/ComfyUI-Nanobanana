@@ -2,6 +2,7 @@ from .api.capabilities import NODE_PREFIX
 from .nodes import (
     NanoBanana25Node,
     NanoBanana31Node,
+    NanoBanana21Node,
     NanoBananaProNode,
 )
 
@@ -13,6 +14,7 @@ def _node_name(label):
 NODE_CLASS_MAPPINGS = {
     _node_name("Nano Banana"): NanoBanana25Node,
     _node_name("Nano Banana 2"): NanoBanana31Node,
+    _node_name("Nano Banana 2.1"): NanoBanana21Node,
     _node_name("Nano Banana Pro"): NanoBananaProNode,
 }
 
