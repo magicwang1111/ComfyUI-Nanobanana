@@ -2,6 +2,7 @@ import asyncio
 import configparser
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 
 from .api import (
@@ -489,3 +490,23 @@ class NanoBananaProNode(_BaseNanoBananaNode):
         )
         return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
                 "result": (parsed_output["images"], parsed_output["text"], response_json)}
+
+
+class NanoBananaSaveImage:
+    CATEGORY = NODE_CATEGORY
+    FUNCTION = "save_images"
+    RETURN_TYPES = ()
+    OUTPUT_NODE = True
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"images": ("IMAGE",)},
+            "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
+        }
+
+    def save_images(self, images, prompt=None, extra_pnginfo=None):
+        from nodes import SaveImage
+
+        prefix = datetime.now().strftime("nanobanana_%Y%m%d_%H%M%S")
+        return SaveImage().save_images(images, prefix, prompt, extra_pnginfo)
