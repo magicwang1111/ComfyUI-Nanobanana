@@ -38,7 +38,7 @@ def main():
     result["title"] = "合成透明 PNG / 图层"
     saved = w.node("ComfyUI-Nanobanana Nano Banana 3 Save Image", title="③ PNG 自动保存 · 模型名 + 时间戳", pos=(1660, 100), size=(450, 520), inputs=[("images", "IMAGE")])
     w.connect(result, 0, saved, "images")
-    svg = w.node("ComfyUI-Nanobanana Nano Banana 3 Save SVG", title="SVG 自动保存 · 模型名 + 时间戳", pos=(1320, 550), size=(310, 100), inputs=[("svg", "STRING")], outputs=[("path", "STRING")])
+    svg = w.node("ComfyUI-Nanobanana Nano Banana 3 Save SVG", title="SVG 预览与自动保存", pos=(1320, 550), size=(310, 350), inputs=[("svg", "STRING")], outputs=[("path", "STRING")])
     w.connect(editor, 2, svg, "svg")
     filename = "14_nb3_all_in_one_edit.json"
     w.write(ROOT / "examples", filename)

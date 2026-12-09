@@ -336,4 +336,12 @@ class NanoBanana3SaveSVG(NanoBananaSaveSVG):
         return {"required": {"svg": ("STRING", {"forceInput": True})}}
 
     def save(self, svg):
-        return super().save(svg, _automatic_save_prefix(), skip_empty=True)
+        result = super().save(svg, _automatic_save_prefix(), skip_empty=True)
+        files = []
+        if result[0]:
+            import folder_paths
+
+            path = Path(result[0])
+            relative = path.relative_to(Path(folder_paths.get_output_directory()).resolve())
+            files.append({"filename": path.name, "subfolder": relative.parent.as_posix(), "type": "output"})
+        return {"ui": {"nanobanana_saved_svg": files}, "result": result}

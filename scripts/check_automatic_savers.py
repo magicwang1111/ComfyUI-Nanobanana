@@ -34,7 +34,7 @@ def main():
     with patch.object(folder_paths, "get_output_directory", return_value=str(output)), patch.object(advanced, "datetime", wraps=datetime) as clock:
         clock.now.return_value = datetime(2026, 12, 9, 17, 30, 0)
         existing = set(output.rglob("*"))
-        assert svg.save("") == ("",)
+        assert svg.save("") == {"ui": {"nanobanana_saved_svg": []}, "result": ("",)}
         assert set(output.rglob("*")) == existing
         for _ in range(2):
             result = png.save_images(torch.from_numpy(pixels), extra_pnginfo={"workflow": {"test": "automatic-save"}})
@@ -46,7 +46,10 @@ def main():
                 assert image.getpixel((0, 0))[3] == 128
                 assert json.loads(image.info["workflow"])["test"] == "automatic-save"
             files.append(str(path))
-            path = Path(svg.save(document)[0])
+            saved_svg = svg.save(document)
+            path = Path(saved_svg["result"][0])
+            item = saved_svg["ui"]["nanobanana_saved_svg"][0]
+            assert output / item["subfolder"] / item["filename"] == path
             assert path.name.startswith("gemini-nano-banana-3_20261209_173000_")
             assert path.read_text(encoding="utf-8") == document
             files.append(str(path))

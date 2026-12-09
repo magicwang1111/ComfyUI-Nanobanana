@@ -401,14 +401,14 @@
     {
       "id": 10,
       "type": "ComfyUI-Nanobanana Nano Banana 3 Save SVG",
-      "title": "SVG 自动保存 · 模型名 + 时间戳",
+      "title": "SVG 预览与自动保存",
       "pos": [
         1320,
         550
       ],
       "size": [
         310,
-        100
+        350
       ],
       "flags": {},
       "order": 9,
