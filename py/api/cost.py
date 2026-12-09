@@ -2,7 +2,7 @@ def _count(value):
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
-def estimate_pro_cost(response, image_count, resolution):
+def _usage_counts(response):
     usage = response.get("usageMetadata") or response.get("usage_metadata") or {}
     if not isinstance(usage, dict):
         usage = {}
@@ -22,6 +22,16 @@ def estimate_pro_cost(response, image_count, resolution):
                     counts[modality] = counts.get(modality, 0) + count
         image_tokens = counts.get("IMAGE")
         text_tokens = counts.get("TEXT")
+    if prompt is not None and cached is not None:
+        cached = min(cached, prompt)
+    return {"input": prompt, "cached": cached, "image": image_tokens, "text": text_tokens,
+            "thoughts": thoughts, "output": _count(usage.get("candidatesTokenCount", usage.get("candidates_token_count")))}
+
+
+def estimate_pro_cost(response, image_count, resolution):
+    item = _usage_counts(response)
+    prompt, cached, thoughts = item["input"], item["cached"], item["thoughts"]
+    image_tokens, text_tokens = item["image"], item["text"]
     estimated_image = image_tokens is None
     if estimated_image:
         image_tokens = image_count * (2000 if resolution == "4K" else 1120)
@@ -38,7 +48,25 @@ def estimate_pro_cost(response, image_count, resolution):
             "partial": any(v is None for v in (prompt, text_tokens, thoughts))}
 
 
+def estimate_nano_banana_3_cost(response):
+    """User-supplied Vapeur USD rates per million tokens; use reported usage only."""
+    item = _usage_counts(response)
+    if item["text"] is None and item["image"] is not None and item["output"] is not None and item["output"] >= item["image"]:
+        item["text"] = item["output"] - item["image"]
+    cost = 0.0
+    if item["input"] is not None and item["cached"] is not None:
+        cost += (item["input"] - item["cached"]) * 1.5 + item["cached"] * 0.15
+    for key, rate in (("image", 30), ("text", 7.5), ("thoughts", 7.5)):
+        if item[key] is not None:
+            cost += item[key] * rate
+    item.update(usd=cost / 1_000_000, estimated_image=False,
+                partial=any(item[key] is None for key in ("input", "cached", "image", "text", "thoughts")))
+    return item
+
+
 def format_cost_summary(estimates):
+    if all(item[key] is None for item in estimates for key in ("input", "image", "text", "thoughts")):
+        return "本次费用（预估）：无法估算（未返回用量）；以账单为准"
     total = sum(item["usd"] for item in estimates)
     partial = any(item["partial"] for item in estimates)
     estimated = any(item["estimated_image"] for item in estimates)
@@ -51,7 +79,7 @@ def format_cost_summary(estimates):
              f"输入 {token_total('input')} · 缓存 {token_total('cached')} · {image_label} {token_total('image')} tokens",
              f"文本输出 {token_total('text')} · 思考 {token_total('thoughts')} tokens"]
     if partial:
-        lines.append("未返回的输入/文本/思考用量未计入；以账单为准")
+        lines.append("未返回的用量未计入；以账单为准")
     elif estimated:
         lines.append("图片按分辨率估算；以账单为准")
     return "\n".join(lines)

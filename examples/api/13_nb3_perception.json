@@ -1,0 +1,47 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mug.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+    "inputs": {
+      "task": "normals",
+      "prompt": "",
+      "resolution": "1K",
+      "aspect_ratio": "auto",
+      "background": "AUTO",
+      "thinking_level": "high",
+      "seed": 42,
+      "strict_mask": true,
+      "preserve_input_alpha": false,
+      "layer_count": 4,
+      "search": "off",
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Nano Banana 3 · normals"
+    }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "nanobanana3/normals",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存 PNG"
+    }
+  }
+}

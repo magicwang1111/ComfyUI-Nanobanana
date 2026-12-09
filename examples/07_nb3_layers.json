@@ -1,0 +1,294 @@
+{
+  "id": "822196d1-1200-543f-b9d3-8a6ad307dddf",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "title": "使用说明",
+      "pos": [
+        20,
+        -210
+      ],
+      "size": [
+        1020,
+        180
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "使用 Vapeur 配置；每次运行会产生 API 用量。输出保存在 ComfyUI/output/nanobanana3。\n拆成背景、杯子、勺子三层；保存节点会把 batch 中各图层分别保存为 PNG。顺序通常是背景在前。图层是模型重建，不能视为无损拆分。"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "title": "LoadImage",
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        320,
+        260
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "nanobanana3_examples_mug_spoon.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+      "title": "Nano Banana 3 · layers",
+      "pos": [
+        450,
+        20
+      ],
+      "size": [
+        450,
+        700
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "conversation",
+          "type": "NANOBANANA3_CONVERSATION",
+          "link": null
+        },
+        {
+          "name": "references.reference_1",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "transparency_mask",
+          "type": "MASK",
+          "links": [
+            3
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "svg",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 3
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 4
+        },
+        {
+          "name": "conversation",
+          "type": "NANOBANANA3_CONVERSATION",
+          "links": [],
+          "slot_index": 5
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Nanobanana Nano Banana 3 Advanced"
+      },
+      "widgets_values": [
+        "layers",
+        "Layer 0: clean tabletop and window background. Layer 1: red mug including handle and blue circle. Layer 2: silver teaspoon.",
+        "1K",
+        "auto",
+        "AUTO",
+        "high",
+        42,
+        "fixed",
+        true,
+        false,
+        3,
+        "off"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "JoinImageWithAlpha",
+      "title": "合成 RGBA（保留透明度）",
+      "pos": [
+        980,
+        30
+      ],
+      "size": [
+        270,
+        100
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "SaveImage",
+      "title": "保存 PNG",
+      "pos": [
+        1320,
+        30
+      ],
+      "size": [
+        340,
+        360
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "nanobanana3/layer"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      1,
+      4,
+      1,
+      "MASK"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        40,
+        260
+      ]
+    }
+  },
+  "version": 0.4
+}

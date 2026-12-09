@@ -1,0 +1,89 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mug.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mask.png"
+    },
+    "_meta": {
+      "title": "黑白编辑遮罩"
+    }
+  },
+  "4": {
+    "class_type": "ImageToMask",
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "白色 = 编辑区域"
+    }
+  },
+  "5": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+    "inputs": {
+      "task": "masked_edit",
+      "prompt": "Replace the blue circle on the red mug with a gold five-pointed star. Preserve the mug and lighting.",
+      "resolution": "1K",
+      "aspect_ratio": "auto",
+      "background": "AUTO",
+      "thinking_level": "medium",
+      "seed": 42,
+      "strict_mask": true,
+      "preserve_input_alpha": false,
+      "layer_count": 4,
+      "search": "off",
+      "images": [
+        "2",
+        0
+      ],
+      "mask": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Nano Banana 3 · masked_edit"
+    }
+  },
+  "6": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ],
+      "alpha": [
+        "5",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "nanobanana3/masked_edit",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存 PNG"
+    }
+  }
+}

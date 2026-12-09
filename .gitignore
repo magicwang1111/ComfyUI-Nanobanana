@@ -5,3 +5,7 @@ tests/__pycache__/
 *.pyo
 *.pyd
 config.local.json
+config.local.json.*
+/.playwright-cli/
+/output/
+/tmp/

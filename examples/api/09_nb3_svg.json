@@ -1,0 +1,63 @@
+{
+  "2": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+    "inputs": {
+      "task": "svg",
+      "prompt": "A minimalist jazz poster with a navy background, an orange saxophone and editable text JAZZ 2026. Separate groups for background, instrument and title.",
+      "resolution": "1K",
+      "aspect_ratio": "auto",
+      "background": "AUTO",
+      "thinking_level": "medium",
+      "seed": 42,
+      "strict_mask": true,
+      "preserve_input_alpha": false,
+      "layer_count": 4,
+      "search": "off"
+    },
+    "_meta": {
+      "title": "Nano Banana 3 · svg"
+    }
+  },
+  "3": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "alpha": [
+        "2",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "nanobanana3/svg_preview",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存 PNG"
+    }
+  },
+  "5": {
+    "class_type": "ComfyUI-Nanobanana Save SVG",
+    "inputs": {
+      "filename_prefix": "nanobanana3/poster",
+      "svg": [
+        "2",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "ComfyUI-Nanobanana Save SVG"
+    }
+  }
+}

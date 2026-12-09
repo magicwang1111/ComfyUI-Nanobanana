@@ -87,6 +87,17 @@ MODEL_SPECS["gemini-nano-banana-2.1"] = {
     "thinking_levels": ["minimal", "medium", "high"],
 }
 
+MODEL_SPECS["gemini-nano-banana-3"] = {
+    "label": "Nano Banana 3",
+    "aspect_ratios": EXTENDED_ASPECT_RATIOS,
+    "supports_resolution": True,
+    "resolutions": [*RESOLUTION_OPTIONS, "8K"],
+    "supports_thinking": False,
+    "thinking_levels": [],
+    "supports_include_thoughts": False,
+    "max_input_images": None,
+}
+
 def get_model_spec(model_name):
     if model_name not in MODEL_SPECS:
         raise ValueError(f"Unsupported Nano Banana model: {model_name}")
@@ -141,7 +152,7 @@ def validate_generation_request(
             raise ValueError("seed must be greater than or equal to 0.")
 
     image_count = _count_input_images(images)
-    if image_count > spec["max_input_images"]:
+    if spec["max_input_images"] is not None and image_count > spec["max_input_images"]:
         raise ValueError(
             f"Model {model_name} supports at most {spec['max_input_images']} input images in this node."
         )

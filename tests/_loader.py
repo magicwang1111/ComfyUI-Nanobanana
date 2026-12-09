@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(ROOT.parents[1]))
 PACKAGE_NAME = "comfyui_nanobanana"
 
 

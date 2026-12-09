@@ -31,7 +31,7 @@ from .api import (
 from .api.capabilities import API_SOURCE_VAPEUR, NODE_CATEGORY
 import torch
 
-from .api.cost import estimate_pro_cost, format_cost_summary
+from .api.cost import estimate_nano_banana_3_cost, estimate_pro_cost, format_cost_summary
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CONFIG_JSON_PATH = ROOT_DIR / "config.local.json"
@@ -384,6 +384,8 @@ class _BaseNanoBananaNode:
             estimates = [estimate_pro_cost(response, int(output["images"].shape[0]), resolution)
                          for output, response in results]
             cost_summary = format_cost_summary(estimates)
+        elif api_source == API_SOURCE_VAPEUR and model_override == "gemini-nano-banana-3":
+            cost_summary = format_cost_summary([estimate_nano_banana_3_cost(response) for response in response_payloads])
         merged_output["cost_summary"] = cost_summary
         return merged_output, _build_response_json_list(response_payloads)
 
@@ -485,6 +487,37 @@ class NanoBananaProNode(_BaseNanoBananaNode):
             images=images,
             resolution=resolution,
             thinking_level=thinking_level,
+            system_prompt=system_prompt,
+            parallel_requests=parallel_requests,
+        )
+        return {"ui": {"nanobanana_cost": [parsed_output["cost_summary"]]},
+                "result": (parsed_output["images"], parsed_output["text"], response_json)}
+
+
+class NanoBanana3Node(_BaseNanoBananaNode):
+    MODEL_NAME = "gemini-nano-banana-3"
+
+    RETURN_TYPES = ("IMAGE", "STRING", "STRING")
+    RETURN_NAMES = ("image", "text", "response_json")
+
+    async def generate(
+        self,
+        prompt,
+        seed=DEFAULT_SEED,
+        aspect_ratio="auto",
+        response_mode=DEFAULT_RESPONSE_MODE,
+        images=None,
+        resolution=DEFAULT_RESOLUTION,
+        system_prompt=DEFAULT_SYSTEM_PROMPT,
+        parallel_requests=1,
+    ):
+        parsed_output, response_json = await self._execute_request(
+            prompt=prompt,
+            seed=seed,
+            aspect_ratio=aspect_ratio,
+            response_mode=response_mode,
+            images=images,
+            resolution=resolution,
             system_prompt=system_prompt,
             parallel_requests=parallel_requests,
         )

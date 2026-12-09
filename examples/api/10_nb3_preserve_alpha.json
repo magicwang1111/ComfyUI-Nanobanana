@@ -1,0 +1,79 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_alpha.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "alpha": [
+        "2",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "4": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+    "inputs": {
+      "task": "generate_edit",
+      "prompt": "Change the red rounded square to emerald green. Preserve the blue circle and original shape.",
+      "resolution": "1K",
+      "aspect_ratio": "auto",
+      "background": "AUTO",
+      "thinking_level": "medium",
+      "seed": 42,
+      "strict_mask": true,
+      "preserve_input_alpha": true,
+      "layer_count": 4,
+      "search": "off",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Nano Banana 3 · generate_edit"
+    }
+  },
+  "5": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "alpha": [
+        "4",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "6": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "nanobanana3/alpha_edit",
+      "images": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存 PNG"
+    }
+  }
+}

@@ -27,3 +27,41 @@ class CostTests(unittest.TestCase):
     def test_invalid_usage_does_not_break_generation(self):
         item=cost.estimate_pro_cost({'usageMetadata':{'promptTokenCount':'bad','candidatesTokensDetails':None}},1,'1K')
         self.assertTrue(item['partial'])
+
+    def test_nb3_cache_and_thinking_are_not_double_charged(self):
+        response = {'usageMetadata': {'promptTokenCount':1000, 'cachedContentTokenCount':200, 'thoughtsTokenCount':100,
+                    'candidatesTokensDetails':[{'modality':'IMAGE','tokenCount':1120},{'modality':'TEXT','tokenCount':50}]}}
+        item = cost.estimate_nano_banana_3_cost(response)
+        self.assertAlmostEqual(item['usd'], .035955)
+        self.assertFalse(item['partial'])
+
+    def test_nb3_image_only_response_infers_zero_text(self):
+        response = {'usageMetadata': {'promptTokenCount':1140, 'candidatesTokenCount':1120, 'thoughtsTokenCount':743,
+                    'candidatesTokensDetails':[{'modality':'IMAGE','tokenCount':1120}]}}
+        item = cost.estimate_nano_banana_3_cost(response)
+        self.assertEqual(item['text'], 0)
+        self.assertAlmostEqual(item['usd'], .0408825)
+        self.assertFalse(item['partial'])
+
+    def test_nb3_missing_usage_is_not_reported_as_free(self):
+        item = cost.estimate_nano_banana_3_cost({})
+        self.assertTrue(item['partial'])
+        self.assertIn('无法估算', cost.format_cost_summary([item]))
+
+    def test_nb3_total_without_image_breakdown_stays_partial(self):
+        item = cost.estimate_nano_banana_3_cost({'usageMetadata': {'promptTokenCount':1000, 'candidatesTokenCount':5000, 'totalTokenCount':7000}})
+        self.assertIsNone(item['image'])
+        self.assertIsNone(item['text'])
+        self.assertAlmostEqual(item['usd'], .0015)
+        self.assertTrue(item['partial'])
+
+    def test_nb3_snake_case_layers_and_output_remainder(self):
+        item = cost.estimate_nano_banana_3_cost({'usage_metadata': {'prompt_token_count':1000, 'candidates_token_count':3410,
+                    'thoughts_token_count':0, 'candidates_tokens_details':[{'modality':'IMAGE','token_count':3360}]}})
+        self.assertEqual(item['text'], 50)
+        self.assertAlmostEqual(item['usd'], .102675)
+
+    def test_nb3_invalid_cache_leaves_input_cost_unknown(self):
+        item = cost.estimate_nano_banana_3_cost({'usageMetadata': {'promptTokenCount':1000, 'cachedContentTokenCount':'invalid'}})
+        self.assertTrue(item['partial'])
+        self.assertEqual(item['usd'], 0)

@@ -1,0 +1,125 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mug.png"
+    },
+    "_meta": {
+      "title": "① 原图 · 上传待编辑图片"
+    }
+  },
+  "3": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "alpha": [
+        "2",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mask.png"
+    },
+    "_meta": {
+      "title": "可选遮罩 · 白改黑保留"
+    }
+  },
+  "5": {
+    "class_type": "ImageToMask",
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "黑白图 → 编辑遮罩"
+    }
+  },
+  "6": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "nanobanana3_examples_mug_spoon.png"
+    },
+    "_meta": {
+      "title": "可选参考图 · 连接后才参与"
+    }
+  },
+  "7": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+    "inputs": {
+      "task": "generate_edit",
+      "prompt": "将红色杯子改成绿色，保留蓝色圆形图案、构图、光线和背景。",
+      "resolution": "1K",
+      "aspect_ratio": "auto",
+      "background": "AUTO",
+      "thinking_level": "medium",
+      "seed": 42,
+      "strict_mask": true,
+      "preserve_input_alpha": false,
+      "layer_count": 4,
+      "search": "off",
+      "images": [
+        "3",
+        0
+      ],
+      "mask": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Nano Banana 3 · generate_edit"
+    }
+  },
+  "8": {
+    "class_type": "JoinImageWithAlpha",
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "alpha": [
+        "7",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "合成 RGBA（保留透明度）"
+    }
+  },
+  "9": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Save Image",
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "③ PNG 自动保存 · 模型名 + 时间戳"
+    }
+  },
+  "10": {
+    "class_type": "ComfyUI-Nanobanana Nano Banana 3 Save SVG",
+    "inputs": {
+      "svg": [
+        "7",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "SVG 自动保存 · 模型名 + 时间戳"
+    }
+  }
+}

@@ -84,6 +84,27 @@ class NodeExecutionTests(unittest.TestCase):
 
         self.assertNotIn("ComfyUI-Nanobanana Client", package.NODE_CLASS_MAPPINGS)
 
+    def test_nano_banana_3_edits_reference_with_native_payload(self):
+        package = ensure_package_loaded()
+        node_class = package.NODE_CLASS_MAPPINGS["ComfyUI-Nanobanana Nano Banana 3"]
+        schema = node_class.INPUT_TYPES()
+        self.assertNotIn("thinking_level", schema["optional"])
+        self.assertNotIn("include_thoughts", schema["optional"])
+        client = FakeAsyncClient()
+        images = nodes.torch.zeros((1, 8, 8, 3), dtype=nodes.torch.float32)
+        with patch.object(nodes, "_create_runtime_async_client", return_value=client):
+            result = asyncio.run(node_class().generate("Make it green", images=images, aspect_ratio="1:1", resolution="1K"))
+        model, payload = client.calls[0]
+        self.assertEqual(model, "gemini-nano-banana-3")
+        self.assertEqual(payload["generationConfig"]["imageConfig"], {"aspectRatio": "1:1", "imageSize": "1K"})
+        self.assertNotIn("thinkingConfig", payload["generationConfig"])
+        inline = payload["contents"][0]["parts"][1]["inlineData"]
+        self.assertEqual(PIL.Image.open(io.BytesIO(base64.b64decode(inline["data"]))).size, (8, 8))
+        self.assertEqual(tuple(result["result"][0].shape), (1, 4, 4, 3))
+        self.assertEqual(result["result"][1], "done")
+        self.assertIn("无法估算", result["ui"]["nanobanana_cost"][0])
+        self.assertTrue(client.closed)
+
     def test_generation_nodes_do_not_require_client_input(self):
         nano_banana_inputs = nodes.NanoBanana25Node.INPUT_TYPES()
         nano_banana_2_inputs = nodes.NanoBanana31Node.INPUT_TYPES()

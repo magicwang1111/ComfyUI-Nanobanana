@@ -1,0 +1,293 @@
+{
+  "id": "118b167a-e163-5436-974e-68b9ccf78e0f",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "title": "使用说明",
+      "pos": [
+        20,
+        -210
+      ],
+      "size": [
+        1020,
+        180
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "使用 Vapeur 配置；每次运行会产生 API 用量。输出保存在 ComfyUI/output/nanobanana3。\n一次调用返回可编辑 SVG 与 PNG 预览。Save SVG 保存向量文件，Save Image 保存预览。SVG 字体和外部依赖由上游结果决定，节点不把 SVG 栅格化。"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "ComfyUI-Nanobanana Nano Banana 3 Advanced",
+      "title": "Nano Banana 3 · svg",
+      "pos": [
+        450,
+        20
+      ],
+      "size": [
+        450,
+        700
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "conversation",
+          "type": "NANOBANANA3_CONVERSATION",
+          "link": null
+        },
+        {
+          "name": "references.reference_1",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "transparency_mask",
+          "type": "MASK",
+          "links": [
+            2
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "svg",
+          "type": "STRING",
+          "links": [
+            4
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 3
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 4
+        },
+        {
+          "name": "conversation",
+          "type": "NANOBANANA3_CONVERSATION",
+          "links": [],
+          "slot_index": 5
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Nanobanana Nano Banana 3 Advanced"
+      },
+      "widgets_values": [
+        "svg",
+        "A minimalist jazz poster with a navy background, an orange saxophone and editable text JAZZ 2026. Separate groups for background, instrument and title.",
+        "1K",
+        "auto",
+        "AUTO",
+        "medium",
+        42,
+        "fixed",
+        true,
+        false,
+        4,
+        "off"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "JoinImageWithAlpha",
+      "title": "合成 RGBA（保留透明度）",
+      "pos": [
+        980,
+        30
+      ],
+      "size": [
+        270,
+        100
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "title": "保存 PNG",
+      "pos": [
+        1320,
+        30
+      ],
+      "size": [
+        340,
+        360
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "nanobanana3/svg_preview"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "ComfyUI-Nanobanana Save SVG",
+      "title": "ComfyUI-Nanobanana Save SVG",
+      "pos": [
+        990,
+        430
+      ],
+      "size": [
+        350,
+        100
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "svg",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Nanobanana Save SVG"
+      },
+      "widgets_values": [
+        "nanobanana3/poster"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "MASK"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      2,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        40,
+        260
+      ]
+    }
+  },
+  "version": 0.4
+}

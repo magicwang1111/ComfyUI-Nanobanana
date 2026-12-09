@@ -4,6 +4,8 @@ import { ComfyWidgets } from "../../scripts/widgets.js";
 const NANOBANANA_NODE_NAMES = new Set([
     "ComfyUI-Nanobanana Nano Banana",
     "ComfyUI-Nanobanana Nano Banana 2",
+    "ComfyUI-Nanobanana Nano Banana 3",
+    "ComfyUI-Nanobanana Nano Banana 3 Advanced",
     "ComfyUI-Nanobanana Nano Banana Pro",
 ]);
 
