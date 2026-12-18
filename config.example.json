@@ -5,6 +5,10 @@
   "vapeur_base_url": "https://api.vapeur.ai",
   "aihubmix_base_url": "https://aihubmix.com/gemini",
   "send_seed": true,
+  "vapeur_result_path": "",
+  "vapeur_allow_paid_retry": false,
+  "aihubmix_result_path": "",
+  "aihubmix_allow_paid_retry": false,
   "api_source": "vapeur",
   "vapeur_model_overrides": {},
   "aihubmix_model_overrides": {}

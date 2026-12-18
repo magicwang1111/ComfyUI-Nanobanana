@@ -169,6 +169,8 @@ def _resolve_runtime_client_kwargs(api_source=None):
         "base_url": base_url,
         "auth_mode": "x-goog-api-key" if api_source == API_SOURCE_AIHUBMIX else "bearer",
         "send_seed": _resolve_send_seed(config_data),
+        "result_path": config_data.get(f"{api_source}_result_path", ""),
+        "allow_paid_retry": config_data.get(f"{api_source}_allow_paid_retry", False),
         "api_source": api_source,
     }
 
